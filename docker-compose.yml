@@ -1,0 +1,47 @@
+services:
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: task_app
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+    networks:
+      - current_network
+    depends_on:
+      - db
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql8_db
+      DB_PORT: 3306
+      DB_DATABASE: task_db
+      DB_USERNAME: sa
+      DB_PASSWORD: sa_12345
+
+  db:
+    image: mysql:8.0
+    container_name: mysql8_db
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: task_db
+      MYSQL_USER: sa
+      MYSQL_PASSWORD: sa_12345
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - current_network
+
+networks:
+  current_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
